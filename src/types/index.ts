@@ -14,7 +14,7 @@ export interface VaultLayout {
 export type HeistPhase = 'infiltration' | 'vault' | 'getaway';
 export type VaultStatus = 'locked' | 'unlocked' | 'escaped' | 'busted';
 export type Difficulty = 'normal' | 'hard';
-export type Verb = 'hack' | 'bribe' | 'crack' | 'escape' | 'start';
+export type Verb = 'hack' | 'bribe' | 'crack' | 'escape' | 'start' | 'status';
 
 export interface HeistState {
   issue_number: number;
@@ -41,6 +41,7 @@ export interface TurnResult {
   heatDelta: number;
   moneyDelta: number;
   message: string;
+  advanceTurn?: boolean;
   bruteForceDelta?: number;
   skeletonKeysDelta?: number;
   phaseChange?: HeistPhase;

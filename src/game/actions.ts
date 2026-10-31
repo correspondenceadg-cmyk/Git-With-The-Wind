@@ -1,20 +1,43 @@
 import type { Command, HeistState, TurnResult } from '../types';
 import { escapeThreshold } from './mechanics';
 
+// status
+
+export function resolveStatus(state: HeistState, _command: Command): TurnResult {
+  return {
+    success: true,
+    advanceTurn: false,
+    heatDelta: 0,
+    moneyDelta: 0,
+    message: `PHASE: ${state.phase.toUpperCase()} | HEAT: ${state.heat}/100 | LOOT: $${state.money.toLocaleString()} | BF: ${state.resources.brute_force} | KEYS: ${state.resources.skeleton_keys}`,
+  };
+}
+
+// random events
+
+// 10% Blackout, 10% Police, 5% Lucky Break
+function triggerRandomEvent(state: HeistState, baseResult: TurnResult): TurnResult {
+  const roll = (state.turn * 1337) % 100;
+  
+  if (roll < 10) {
+    baseResult.heatDelta -= 10;
+    baseResult.message += ' [EVENT: A sudden blackout masks your presence. -10 Heat.]';
+  } else if (roll < 20) {
+    baseResult.heatDelta += 15;
+    baseResult.message += ' [EVENT: A police patrol sweeps the block. +15 Heat.]';
+  } else if (roll < 25) {
+    baseResult.bruteForceDelta = (baseResult.bruteForceDelta ?? 0) + 1;
+    baseResult.message += ' [EVENT: You find a discarded brute-force charge.]';
+  }
+  
+  return baseResult;
+}
+
 // hack
 
-// turn 1 roll 19 < 80           -> success, -5 heat, -1 BF
-// turn 5 roll 95 >= 80          -> fail,   +10 heat, -1 BF
-// target 'supply'               -> +2 BF, +10 heat, no cost
-// target 'keyring'              -> +1 key, +15 heat, no cost
 export function resolveHack(state: HeistState, command: Command): TurnResult {
   if (!command.target) {
-    return {
-      success: false,
-      heatDelta: 5,
-      moneyDelta: 0,
-      message: 'No target specified. The crew mutters.',
-    };
+    return { success: false, heatDelta: 5, moneyDelta: 0, message: 'No target specified.' };
   }
   const target = command.target.toLowerCase();
 
@@ -48,60 +71,43 @@ export function resolveHack(state: HeistState, command: Command): TurnResult {
   }
 
   const roll = (state.turn * 7919) % 100;
+  let result: TurnResult;
+
   if (roll < 80) {
-    return {
+    result = {
       success: true,
       heatDelta: -5,
       moneyDelta: 0,
       bruteForceDelta: -1,
-      message: `Accessing ${command.target}... BYPASSING ENCRYPTION... SUCCESS.`,
+      message: `Accessing ${target}... BYPASSING ENCRYPTION... SUCCESS.`,
+    };
+  } else {
+    result = {
+      success: false,
+      heatDelta: 10,
+      moneyDelta: 0,
+      bruteForceDelta: -1,
+      message: `Accessing ${target}... FIREWALL HARDENS. Charge spent.`,
     };
   }
-  return {
-    success: false,
-    heatDelta: 10,
-    moneyDelta: 0,
-    bruteForceDelta: -1,
-    message: `Accessing ${command.target}... FIREWALL HARDENS. Charge spent.`,
-  };
+
+  return triggerRandomEvent(state, result);
 }
 
 // bribe
 
-// bribe guard   in getaway phase        -> refused, +0 heat, no money
-// bribe guard   with $50k, 0 corrupt    -> $50k spent, -10 heat
-// bribe guard   with $75k, 1 corrupt    -> $75k spent, -10 heat
-// bribe insider turn 7 roll 13 < 15     -> double agent: -1 key, +10 heat, no phase advance
-// bribe insider turn 8 roll 72 >= 15    -> -1 key, phase advances
-// bribe insider in getaway              -> refused, no key
-// bribe insider with 0 keys             -> refused, +5 heat, no key
 export function resolveBribe(state: HeistState, command: Command): TurnResult {
   if (!command.target) {
-    return {
-      success: false,
-      heatDelta: 5,
-      moneyDelta: 0,
-      message: 'No contact specified.',
-    };
+    return { success: false, heatDelta: 5, moneyDelta: 0, message: 'No contact specified.' };
   }
   const target = command.target.toLowerCase();
 
   if (target === 'insider') {
     if (state.phase === 'getaway') {
-      return {
-        success: false,
-        heatDelta: 0,
-        moneyDelta: 0,
-        message: 'The insider has no further doors to open.',
-      };
+      return { success: false, heatDelta: 0, moneyDelta: 0, message: 'The insider has no further doors to open.' };
     }
     if (state.resources.skeleton_keys < 1) {
-      return {
-        success: false,
-        heatDelta: 5,
-        moneyDelta: 0,
-        message: 'No skeleton key to spend. Try /heist hack keyring.',
-      };
+      return { success: false, heatDelta: 5, moneyDelta: 0, message: 'No skeleton key to spend. Try /heist hack keyring.' };
     }
     const roll = (state.turn * 4259) % 100;
     if (roll < 15) {
@@ -113,8 +119,7 @@ export function resolveBribe(state: HeistState, command: Command): TurnResult {
         message: 'The insider is a double agent. Key burned, no door opened.',
       };
     }
-    const nextPhase: HeistState['phase'] =
-      state.phase === 'infiltration' ? 'vault' : 'getaway';
+    const nextPhase: HeistState['phase'] = state.phase === 'infiltration' ? 'vault' : 'getaway';
     return {
       success: true,
       heatDelta: 0,
@@ -122,30 +127,17 @@ export function resolveBribe(state: HeistState, command: Command): TurnResult {
       skeletonKeysDelta: -1,
       phaseChange: nextPhase,
       unlockVault: nextPhase === 'vault',
-      message:
-        nextPhase === 'vault'
-          ? 'Insider swipes you into the vault chamber.'
-          : 'Insider routes you to the service exit. Phase: getaway.',
+      message: nextPhase === 'vault' ? 'Insider swipes you into the vault chamber.' : 'Insider routes you to the service exit. Phase: getaway.',
     };
   }
 
   if (target === 'guard') {
     if (state.phase === 'getaway') {
-      return {
-        success: false,
-        heatDelta: 0,
-        moneyDelta: 0,
-        message: 'No guards between you and the exit. Try /heist escape.',
-      };
+      return { success: false, heatDelta: 0, moneyDelta: 0, message: 'No guards between you and the exit. Try /heist escape.' };
     }
     const cost = Math.floor(50_000 * (1 + state.layout.corruptGuards * 0.5));
     if (state.money < cost) {
-      return {
-        success: false,
-        heatDelta: 10,
-        moneyDelta: 0,
-        message: `Cannot afford the guard. Need $${cost.toLocaleString()}, have $${state.money.toLocaleString()}.`,
-      };
+      return { success: false, heatDelta: 10, moneyDelta: 0, message: `Cannot afford the guard. Need $${cost.toLocaleString()}, have $${state.money.toLocaleString()}.` };
     }
     return {
       success: true,
@@ -155,61 +147,47 @@ export function resolveBribe(state: HeistState, command: Command): TurnResult {
     };
   }
 
-  return {
-    success: false,
-    heatDelta: 5,
-    moneyDelta: 0,
-    message: `Unknown contact: ${command.target}. Try "guard" or "insider".`,
-  };
+  return { success: false, heatDelta: 5, moneyDelta: 0, message: `Unknown contact: ${target}.` };
 }
 
 // crack
 
-// alarmDoors 1: turn 1 roll 19 < 40     -> alarm, +20 heat, -1 BF
-// alarmDoors 1: turn 3 roll 57 >= 40    -> success, +5 heat, -1 BF, +vaultMoney/3
-// payout uses state.layout.vaultMoney, not a fresh generateVault()
 export function resolveCrack(state: HeistState, command: Command): TurnResult {
   if (!command.target) {
-    return {
-      success: false,
-      heatDelta: 5,
-      moneyDelta: 0,
-      message: 'No target specified.',
-    };
+    return { success: false, heatDelta: 5, moneyDelta: 0, message: 'No target specified.' };
   }
+  const target = command.target.toLowerCase();
+  
   if (state.resources.brute_force < 1) {
-    return {
-      success: false,
-      heatDelta: 10,
-      moneyDelta: 0,
-      message: `Brute force exhausted. Try /heist hack supply.`,
-    };
+    return { success: false, heatDelta: 10, moneyDelta: 0, message: `Brute force exhausted. Try /heist hack supply.` };
   }
   const roll = (state.turn * 7919) % 100;
   const alarmChance = 30 + state.layout.alarmDoors * 10;
+  let result: TurnResult;
+
   if (roll < alarmChance) {
-    return {
+    result = {
       success: false,
       heatDelta: 20,
       moneyDelta: 0,
       bruteForceDelta: -1,
       message: '01101000 01100101 01101100 01110000 — POLICE DISPATCHED.',
     };
+  } else {
+    result = {
+      success: true,
+      heatDelta: 5,
+      moneyDelta: Math.floor(state.layout.vaultMoney / 3),
+      bruteForceDelta: -1,
+      message: `${target} cracked. Loot secured.`,
+    };
   }
-  return {
-    success: true,
-    heatDelta: 5,
-    moneyDelta: Math.floor(state.layout.vaultMoney / 3),
-    bruteForceDelta: -1,
-    message: `${command.target} cracked. Loot secured.`,
-  };
+
+  return triggerRandomEvent(state, result);
 }
 
 // escape
 
-// in getaway, loot >= threshold, heat < 50 -> Clean
-// in getaway, loot >= threshold, heat >= 50 -> Messy
-// not in getaway OR loot < threshold         -> Wimpy
 export function resolveEscape(state: HeistState, _command: Command): TurnResult {
   const threshold = escapeThreshold(state.difficulty);
   const hasLoot = state.money >= threshold;
@@ -237,16 +215,9 @@ export function resolveEscape(state: HeistState, _command: Command): TurnResult 
 
 // start
 
-// start              -> 6 BF, 3 keys, 0 heat
-// start --hard       -> 6 BF, 3 keys, +25 heat, escape goal $750k
 export function resolveStart(state: HeistState, command: Command): TurnResult {
   if (state.turn > 1) {
-    return {
-      success: false,
-      heatDelta: 0,
-      moneyDelta: 0,
-      message: 'Heist already in progress.',
-    };
+    return { success: false, heatDelta: 0, moneyDelta: 0, message: 'Heist already in progress.' };
   }
   const hard = command.flags.includes('--hard');
   return {
@@ -256,8 +227,6 @@ export function resolveStart(state: HeistState, command: Command): TurnResult {
     bruteForceDelta: 6,
     skeletonKeysDelta: 3,
     difficulty: hard ? 'hard' : 'normal',
-    message: hard
-      ? 'HARD MODE. 6 BF, 3 keys. Escape goal drops to $750k. +25 heat.'
-      : 'Heist online. 6 BF, 3 keys.',
+    message: hard ? 'HARD MODE. 6 BF, 3 keys. Escape goal drops to $750k. +25 heat.' : 'Heist online. 6 BF, 3 keys.',
   };
 }

@@ -82,11 +82,7 @@ async function onIssueOpened(octokit, repo, issue) {
         return;
     }
     const layout = (0, generator_1.generateVault)(issue.number);
-    const initialState = {
-        ...types_1.DEFAULT_STATE,
-        issue_number: issue.number,
-        layout,
-    };
+    const initialState = { ...types_1.DEFAULT_STATE, issue_number: issue.number, layout };
     const body = renderVaultBody(initialState, layout);
     await octokit.rest.issues.update({
         owner: repo.owner,
@@ -152,7 +148,7 @@ function applyResult(state, result, login, now) {
         ...state,
         money: Math.max(0, state.money + result.moneyDelta),
         heat: Math.min(mechanics_1.HEAT_LIMIT, Math.max(0, state.heat + result.heatDelta)),
-        turn: state.turn + 1,
+        turn: result.advanceTurn === false ? state.turn : state.turn + 1,
         last_action_at: new Date(now).toISOString(),
         users: { ...state.users, [login]: now },
         resources: {
@@ -263,7 +259,7 @@ function renderVaultBody(state, layout) {
         '',
         (0, state_1.replaceState)('', state).trim(),
         '',
-        'Comment `/heist <verb> <target>` to act. Start with `/heist start` or `/heist start --hard`.',
+        'Comment `/heist <verb> <target>` to act. Start with `/heist start` or `/heist start --hard`. Use `/heist status` to check state.',
     ].join('\n');
 }
 main().catch((err) => {

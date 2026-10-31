@@ -18,15 +18,10 @@ export function renderFlavor(result: TurnResult): string {
   }
 
   if (result.heatDelta !== 0) {
-    lines.push(
-      `> Heat ${result.heatDelta > 0 ? '+' : ''}${result.heatDelta}`
-    );
+    lines.push(`> Heat ${result.heatDelta > 0 ? '+' : ''}${result.heatDelta}`);
   }
-  
   if (result.moneyDelta !== 0) {
-    lines.push(
-      `> Loot ${result.moneyDelta > 0 ? '+' : ''}$${Math.abs(result.moneyDelta).toLocaleString()}`
-    );
+    lines.push(`> Loot ${result.moneyDelta > 0 ? '+' : ''}$${Math.abs(result.moneyDelta).toLocaleString()}`);
   }
 
   return lines.join('\n');

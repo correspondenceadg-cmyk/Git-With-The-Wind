@@ -7,17 +7,8 @@ import { renderFlavor } from './engine/flavor';
 import { checkRateLimit } from './engine/ratelimit';
 import { HEAT_LIMIT, isTerminal, isVictory } from './game/mechanics';
 import { generateVault } from './game/generator';
-import {
-  parseLeaderboard,
-  recordWin,
-  replaceLeaderboardBlock,
-} from './game/leaderboard';
-import {
-  DEFAULT_STATE,
-  type HeistState,
-  type TurnResult,
-  type VaultLayout,
-} from './types';
+import { parseLeaderboard, recordWin, replaceLeaderboardBlock } from './game/leaderboard';
+import { DEFAULT_STATE, type HeistState, type TurnResult, type VaultLayout } from './types';
 
 type Octokit = ReturnType<typeof github.getOctokit>;
 type Repo = { owner: string; repo: string };
@@ -69,11 +60,7 @@ async function onIssueOpened(
     return;
   }
   const layout = generateVault(issue.number);
-  const initialState: HeistState = {
-    ...DEFAULT_STATE,
-    issue_number: issue.number,
-    layout,
-  };
+  const initialState: HeistState = { ...DEFAULT_STATE, issue_number: issue.number, layout };
   const body = renderVaultBody(initialState, layout);
   await octokit.rest.issues.update({
     owner: repo.owner,
@@ -158,18 +145,12 @@ function applyResult(
     ...state,
     money: Math.max(0, state.money + result.moneyDelta),
     heat: Math.min(HEAT_LIMIT, Math.max(0, state.heat + result.heatDelta)),
-    turn: state.turn + 1,
+    turn: result.advanceTurn === false ? state.turn : state.turn + 1,
     last_action_at: new Date(now).toISOString(),
     users: { ...state.users, [login]: now },
     resources: {
-      skeleton_keys: Math.max(
-        0,
-        state.resources.skeleton_keys + (result.skeletonKeysDelta ?? 0)
-      ),
-      brute_force: Math.max(
-        0,
-        state.resources.brute_force + (result.bruteForceDelta ?? 0)
-      ),
+      skeleton_keys: Math.max(0, state.resources.skeleton_keys + (result.skeletonKeysDelta ?? 0)),
+      brute_force: Math.max(0, state.resources.brute_force + (result.bruteForceDelta ?? 0)),
     },
   };
   if (result.difficulty) next.difficulty = result.difficulty;
@@ -292,7 +273,7 @@ function renderVaultBody(state: HeistState, layout: VaultLayout): string {
     '',
     replaceState('', state).trim(),
     '',
-    'Comment `/heist <verb> <target>` to act. Start with `/heist start` or `/heist start --hard`.',
+    'Comment `/heist <verb> <target>` to act. Start with `/heist start` or `/heist start --hard`. Use `/heist status` to check state.',
   ].join('\n');
 }
 

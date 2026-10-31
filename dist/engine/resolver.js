@@ -16,5 +16,7 @@ function resolveTurn(state, command) {
             return (0, actions_1.resolveEscape)(state, command);
         case 'start':
             return (0, actions_1.resolveStart)(state, command);
+        case 'status':
+            return (0, actions_1.resolveStatus)(state, command);
     }
 }

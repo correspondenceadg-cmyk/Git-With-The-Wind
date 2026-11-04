@@ -10,7 +10,7 @@ const VALID_VERBS = new Set([
     'status',
 ]);
 const VALID_TARGETS = {
-    hack: ['cctv', 'alarm', 'power', 'server', 'supply', 'keyring'],
+    hack: ['cctv', 'alarm', 'power', 'server', 'supply', 'keycard'],
     crack: ['safe', 'mainframe', 'terminal'],
     bribe: ['guard', 'insider'],
 };

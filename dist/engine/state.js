@@ -22,10 +22,11 @@ function parseState(body) {
     if (start === -1 || end === -1 || end <= start)
         return null;
     const raw = body.slice(start + STATE_START.length, end).trim();
-    const parts = raw.split('.');
-    if (parts.length !== 2)
+    const dotIdx = raw.indexOf('.');
+    if (dotIdx === -1)
         return null;
-    const [sig, payload] = parts;
+    const sig = raw.slice(0, dotIdx);
+    const payload = raw.slice(dotIdx + 1);
     if (sign(payload) !== sig) {
         console.warn('HMAC verification failed — state may have been tampered with.');
         return null;

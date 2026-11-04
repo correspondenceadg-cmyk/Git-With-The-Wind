@@ -10,7 +10,7 @@ const VALID_VERBS: ReadonlySet<Verb> = new Set([
 ]);
 
 const VALID_TARGETS: Record<string, string[]> = {
-  hack: ['cctv', 'alarm', 'power', 'server', 'supply', 'keyring'],
+  hack: ['cctv', 'alarm', 'power', 'server', 'supply', 'keycard'],
   crack: ['safe', 'mainframe', 'terminal'],
   bribe: ['guard', 'insider'],
 };

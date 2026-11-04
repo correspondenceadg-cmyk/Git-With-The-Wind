@@ -122,7 +122,7 @@ it('hack supply grants 2 BF, +10 heat', () => {
   assert.equal(r.heatDelta, 10);
 });
 
-it('hack keyring grants 1 key, +15 heat', () => {
+it('hack keycard grants 1 key, +15 heat', () => {
   const r = resolveTurn(fresh(), { verb: 'hack', target: 'keyring', flags: [] });
   assert.equal(r.success, true);
   assert.equal(r.skeletonKeysDelta, 1);

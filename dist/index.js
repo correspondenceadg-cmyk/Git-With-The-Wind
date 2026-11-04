@@ -62,7 +62,6 @@ async function main() {
         return;
     }
 }
-// Issue opened -> seed vault
 function labelNames(issue) {
     const raw = issue?.labels ?? [];
     return raw.map((l) => (typeof l === 'string' ? l : (l.name ?? '')));

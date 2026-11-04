@@ -50,13 +50,13 @@ function resolveHack(state, command) {
             message: 'A supply crate falls off a truck. Two brute-force charges recovered.',
         };
     }
-    if (target === 'keyring') {
+    if (target === 'keycard') {
         return {
             success: true,
             heatDelta: 15,
             moneyDelta: 0,
             skeletonKeysDelta: 1,
-            message: 'A locksmith owes you a favor. One skeleton key acquired.',
+            message: 'An IT guy owes you a favor. One keycard cloned.',
         };
     }
     if (state.resources.brute_force < 1) {

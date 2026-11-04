@@ -51,13 +51,13 @@ export function resolveHack(state: HeistState, command: Command): TurnResult {
     };
   }
 
-  if (target === 'keyring') {
+  if (target === 'keycard') {
     return {
       success: true,
       heatDelta: 15,
       moneyDelta: 0,
       skeletonKeysDelta: 1,
-      message: 'A locksmith owes you a favor. One skeleton key acquired.',
+      message: 'An IT guy owes you a favor. One keycard cloned.',
     };
   }
 

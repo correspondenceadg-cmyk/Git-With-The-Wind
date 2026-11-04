@@ -38,12 +38,17 @@ async function main(): Promise<void> {
 
 // Issue opened -> seed vault
 
-function labelNames(issue: typeof github.context.payload.issue): string[] {
-  const raw: Array<string | { name?: string }> = issue?.labels ?? [];
+type IssueLike = {
+  body?: string | null;
+  labels?: Array<string | { name?: string }>;
+};
+
+function labelNames(issue: IssueLike): string[] {
+  const raw = issue?.labels ?? [];
   return raw.map((l) => (typeof l === 'string' ? l : (l.name ?? '')));
 }
 
-function isLeaderboard(issue: typeof github.context.payload.issue): boolean {
+function isLeaderboard(issue: IssueLike): boolean {
   if (!issue) return false;
   if (labelNames(issue).includes('leaderboard')) return true;
   return (issue.body ?? '').includes('<!-- LEADERBOARD_START -->');

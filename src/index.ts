@@ -81,12 +81,20 @@ async function onComment(
 ): Promise<void> {
   if (!issue || !comment) return;
   if (comment.user?.type === 'Bot') return;
-  if (isLeaderboard(issue)) return;
 
   const command = parseCommand(comment.body ?? '');
   if (!command) return;
 
-  const body = issue.body ?? '';
+  // Fetch the latest issue body to prevent stale state overwrites in queued runs
+  const { data: freshIssue } = await octokit.rest.issues.get({
+    owner: repo.owner,
+    repo: repo.repo,
+    issue_number: issue.number,
+  });
+
+  if (isLeaderboard(freshIssue)) return;
+
+  const body = freshIssue.body ?? '';
   const state = parseState(body);
   if (!state) {
     core.info('No state block on issue, skipping.');

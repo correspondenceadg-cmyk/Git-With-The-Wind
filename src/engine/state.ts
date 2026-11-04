@@ -1,21 +1,40 @@
+import { createHmac } from 'crypto';
 import { DEFAULT_STATE, type HeistState } from '../types';
 
 // Markers
 
 const STATE_START = '<!-- HEIST_STATE_START -->';
 const STATE_END = '<!-- HEIST_STATE_END -->';
+const SECRET = process.env.HEIST_SECRET ?? 'insecure-fallback-secret';
+
+// Signing
+
+function sign(payload: string): string {
+  return createHmac('sha256', SECRET).update(payload).digest('hex');
+}
 
 // Parse
 
-// parseState("<!-- HEIST_STATE_START -->{\"money\":50}<!-- HEIST_STATE_END -->")
-//   -> { ...DEFAULT_STATE, money: 50 }
+// parseState("...<!-- HEIST_STATE_START --><sig>.<json><!-- HEIST_STATE_END -->...")
+//   -> HeistState if signature is valid, else null
 export function parseState(body: string): HeistState | null {
   const start = body.indexOf(STATE_START);
   const end = body.indexOf(STATE_END);
   if (start === -1 || end === -1 || end <= start) return null;
-  const json = body.slice(start + STATE_START.length, end).trim();
+
+  const raw = body.slice(start + STATE_START.length, end).trim();
+  const parts = raw.split('.');
+  
+  if (parts.length !== 2) return null;
+
+  const [sig, payload] = parts;
+  if (sign(payload) !== sig) {
+    console.warn('HMAC verification failed — state may have been tampered with.');
+    return null;
+  }
+
   try {
-    const parsed = JSON.parse(json) as Partial<HeistState>;
+    const parsed = JSON.parse(payload) as Partial<HeistState>;
     return { ...DEFAULT_STATE, ...parsed };
   } catch {
     return null;
@@ -25,10 +44,11 @@ export function parseState(body: string): HeistState | null {
 // Serialize
 
 export function serializeState(state: HeistState): string {
-  return `\n${STATE_START}\n${JSON.stringify(state)}\n${STATE_END}\n`;
+  const payload = JSON.stringify(state);
+  const sig = sign(payload);
+  return `\n${STATE_START}\n${sig}.${payload}\n${STATE_END}\n`;
 }
 
-// replaceState(body, state) -> body with the hidden JSON block overwritten
 export function replaceState(body: string, state: HeistState): string {
   const start = body.indexOf(STATE_START);
   const end = body.indexOf(STATE_END);

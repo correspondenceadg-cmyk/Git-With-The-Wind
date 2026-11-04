@@ -22,7 +22,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 18
+          node-version: 20
           cache: npm
 
       - name: Install runtime deps
@@ -34,5 +34,6 @@ jobs:
       - run: node dist/index.js
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEIST_SECRET: ${{ secrets.HEIST_SECRET }}
           PREVENT_SPAM: 'true'
           HEIST_TURN_INTERVAL_MS: '60000'

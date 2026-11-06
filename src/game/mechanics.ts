@@ -26,8 +26,5 @@ export function isTerminal(state: HeistState): boolean {
 // isVictory({ vault_status: 'escaped', difficulty: 'hard', money:   749_999 }) -> false
 // isVictory({ vault_status: 'escaped', difficulty: 'normal', money: 1_000_000 }) -> true
 export function isVictory(state: HeistState): boolean {
-  return (
-    state.vault_status === 'escaped' &&
-    state.money >= escapeThreshold(state.difficulty)
-  );
+  return state.vault_status === 'escaped';
 }

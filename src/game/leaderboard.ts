@@ -49,6 +49,24 @@ export function replaceLeaderboardBlock(body: string, lb: Leaderboard): string {
   return `${body.slice(0, start)}${block}${body.slice(end + LB_END.length)}`;
 }
 
+// Full issue body: readable table + hidden JSON block
+export function renderLeaderboard(lb: Leaderboard): string {
+  const rows = lb.entries.slice(0, 10).map((e, i) =>
+    `| ${i + 1} | @${e.username} | $${e.money.toLocaleString()} | ${e.difficulty} | ${e.turns} |`
+  ).join('\n');
+  return [
+    '# 🏆 Leaderboard',
+    '',
+    'Top heists by loot. To get on it: open a new issue and comment `/heist start`.',
+    '',
+    '| # | Heister | Loot | Difficulty | Turns |',
+    '|---|---|---|---|---|',
+    rows || '| 1 |  |  |  |  |',
+    '',
+    serializeLeaderboard(lb),
+  ].join('\n');
+}
+
 // score({ money: 1_000_000, difficulty: 'hard'   }) -> 2_000_000
 // score({ money: 1_000_000, difficulty: 'normal' }) -> 1_000_000
 function score(entry: LeaderboardEntry): number {

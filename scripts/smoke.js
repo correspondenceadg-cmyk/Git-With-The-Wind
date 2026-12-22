@@ -276,6 +276,18 @@ it('checkRateLimit null allowed', () => {
   assert.equal(checkRateLimit(null, Date.now()).allowed, true);
 });
 
+// Leaderboard
+
+it('renderLeaderboard has a table row', () => {
+  const { recordWin, renderLeaderboard } = require('../dist/game/leaderboard');
+  const lb = recordWin({ entries: [] }, { username: 'ada', money: 1000000, turns: 9, difficulty: 'hard', wonAt: new Date().toISOString() });
+  const body = renderLeaderboard(lb);
+  assert.ok(body.includes('@ada'));
+  assert.ok(body.includes('2,000,000') === false); // loot shown as money, not score
+  assert.ok(body.includes('1,000,000'));
+  assert.ok(body.includes('LEADERBOARD_START'));
+});
+
 // Terminal
 
 it('isTerminal busted', () => {

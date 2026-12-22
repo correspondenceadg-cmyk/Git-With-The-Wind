@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.parseLeaderboard = parseLeaderboard;
 exports.serializeLeaderboard = serializeLeaderboard;
 exports.replaceLeaderboardBlock = replaceLeaderboardBlock;
+exports.renderLeaderboard = renderLeaderboard;
 exports.recordWin = recordWin;
 // Markers
 const LB_START = '<!-- LEADERBOARD_START -->';
@@ -34,6 +35,21 @@ function replaceLeaderboardBlock(body, lb) {
     if (start === -1 || end === -1)
         return `${body}\n\n${block}\n`;
     return `${body.slice(0, start)}${block}${body.slice(end + LB_END.length)}`;
+}
+// Full issue body: readable table + hidden JSON block
+function renderLeaderboard(lb) {
+    const rows = lb.entries.slice(0, 10).map((e, i) => `| ${i + 1} | @${e.username} | $${e.money.toLocaleString()} | ${e.difficulty} | ${e.turns} |`).join('\n');
+    return [
+        '# 🏆 Leaderboard',
+        '',
+        'Top heists by loot. To get on it: open a new issue and comment `/heist start`.',
+        '',
+        '| # | Heister | Loot | Difficulty | Turns |',
+        '|---|---|---|---|---|',
+        rows || '| 1 |  |  |  |  |',
+        '',
+        serializeLeaderboard(lb),
+    ].join('\n');
 }
 // score({ money: 1_000_000, difficulty: 'hard'   }) -> 2_000_000
 // score({ money: 1_000_000, difficulty: 'normal' }) -> 1_000_000

@@ -197,7 +197,7 @@ async function recordVictory(octokit, repo, username, state) {
         owner: repo.owner,
         repo: repo.repo,
         issue_number: lbIssue.number,
-        body: (0, leaderboard_1.replaceLeaderboardBlock)(lbIssue.body ?? '', updated),
+        body: (0, leaderboard_1.renderLeaderboard)(updated),
     });
 }
 // Reply

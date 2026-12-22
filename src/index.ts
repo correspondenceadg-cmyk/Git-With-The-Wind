@@ -7,7 +7,7 @@ import { renderFlavor } from './engine/flavor';
 import { checkRateLimit } from './engine/ratelimit';
 import { HEAT_LIMIT, isTerminal, isVictory } from './game/mechanics';
 import { generateVault } from './game/generator';
-import { parseLeaderboard, recordWin, replaceLeaderboardBlock } from './game/leaderboard';
+import { parseLeaderboard, recordWin, renderLeaderboard } from './game/leaderboard';
 import { DEFAULT_STATE, type HeistState, type TurnResult, type VaultLayout } from './types';
 
 type Octokit = ReturnType<typeof github.getOctokit>;
@@ -205,7 +205,7 @@ async function recordVictory(
     owner: repo.owner,
     repo: repo.repo,
     issue_number: lbIssue.number,
-    body: replaceLeaderboardBlock(lbIssue.body ?? '', updated),
+    body: renderLeaderboard(updated),
   });
 }
 

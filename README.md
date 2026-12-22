@@ -9,6 +9,8 @@ A serverless multiplayer heist game. No web server. No database. **GitHub Issues
 
 **[▶ Play now](https://github.com/correspondenceadg-cmyk/git-with-the-wind/issues/new?title=Heist)** — open an issue, then comment `/heist start`. `/heist help` in any issue lists every command.
 
+🏆 **[Leaderboard](https://github.com/correspondenceadg-cmyk/git-with-the-wind/issues/3)** — top heists by loot.
+
 ## How to Play
 
 1. Open a new issue (any title, empty body). The engine overwrites it with the vault.

@@ -14,7 +14,7 @@ export interface VaultLayout {
 export type HeistPhase = 'infiltration' | 'vault' | 'getaway';
 export type VaultStatus = 'locked' | 'unlocked' | 'escaped' | 'busted';
 export type Difficulty = 'normal' | 'hard';
-export type Verb = 'hack' | 'bribe' | 'crack' | 'escape' | 'start' | 'status';
+export type Verb = 'hack' | 'bribe' | 'crack' | 'escape' | 'start' | 'status' | 'help';
 
 export interface HeistState {
   issue_number: number;

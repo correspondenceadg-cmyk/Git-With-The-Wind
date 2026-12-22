@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.resolveStatus = resolveStatus;
+exports.resolveHelp = resolveHelp;
 exports.resolveHack = resolveHack;
 exports.resolveBribe = resolveBribe;
 exports.resolveCrack = resolveCrack;
@@ -15,6 +16,24 @@ function resolveStatus(state, _command) {
         heatDelta: 0,
         moneyDelta: 0,
         message: `PHASE: ${state.phase.toUpperCase()} | HEAT: ${state.heat}/100 | LOOT: $${state.money.toLocaleString()} | BF: ${state.resources.brute_force} | KEYS: ${state.resources.skeleton_keys}`,
+    };
+}
+function resolveHelp(_state, _command) {
+    return {
+        success: true,
+        advanceTurn: false,
+        heatDelta: 0,
+        moneyDelta: 0,
+        message: [
+            '**HEIST COMMANDS**',
+            '`/heist start` or `/heist start --hard` — begin a heist in this issue.',
+            '`/heist status` — phase, heat, loot, BF, keys.',
+            '`/heist hack <cctv|alarm|power|server|supply|keycard>` — 1 BF. 80%: -5 heat. 20%: +10 heat.',
+            '`/heist crack <safe|mainframe|terminal>` — 1 BF. Loot or alarm.',
+            '`/heist bribe <guard|insider>` — money or 1 key.',
+            '`/heist escape` — end the heist and bank your loot.',
+            '`/heist help` — this list.',
+        ].join('\n'),
     };
 }
 // random events

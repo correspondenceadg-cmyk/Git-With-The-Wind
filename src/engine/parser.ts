@@ -7,6 +7,7 @@ const VALID_VERBS: ReadonlySet<Verb> = new Set([
   'escape',
   'start',
   'status',
+  'help',
 ]);
 
 const VALID_TARGETS: Record<string, string[]> = {

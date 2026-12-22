@@ -8,6 +8,7 @@ const VALID_VERBS = new Set([
     'escape',
     'start',
     'status',
+    'help',
 ]);
 const VALID_TARGETS = {
     hack: ['cctv', 'alarm', 'power', 'server', 'supply', 'keycard'],

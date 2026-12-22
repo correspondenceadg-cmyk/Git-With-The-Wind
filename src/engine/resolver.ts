@@ -6,6 +6,7 @@ import {
   resolveEscape,
   resolveStart,
   resolveStatus,
+  resolveHelp,
 } from '../game/actions';
 
 // resolveTurn(state, { verb: 'hack', target: 'cctv', flags: [] })
@@ -24,5 +25,7 @@ export function resolveTurn(state: HeistState, command: Command): TurnResult {
       return resolveStart(state, command);
     case 'status':
       return resolveStatus(state, command);
+    case 'help':
+      return resolveHelp(state, command);
   }
 }

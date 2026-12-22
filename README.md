@@ -3,11 +3,11 @@
 A serverless multiplayer heist game. No web server. No database. **GitHub Issues are the DB, GitHub Actions are the backend.**
 
 ![Build Status](https://github.com/correspondenceadg-cmyk/git-with-the-wind/actions/workflows/heist-engine.yml/badge.svg)
-![Build Status](https://github.com/correspondenceadg-cmyk/git-with-the-wind/actions/workflows/heist-engine.yml/badge.svg)
-![Build Status](https://github.com/correspondenceadg-cmyk/git-with-the-wind/actions/workflows/heist-engine.yml/badge.svg)
 ![Active Heists](https://img.shields.io/github/issues/correspondenceadg-cmyk/git-with-the-wind?style=flat-square&label=Active%20Heists)
 ![Last Commit](https://img.shields.io/github/last-commit/correspondenceadg-cmyk/git-with-the-wind?style=flat-square)
 ![Language](https://img.shields.io/github/languages/top/correspondenceadg-cmyk/git-with-the-wind?style=flat-square)
+
+**[▶ Play now](https://github.com/correspondenceadg-cmyk/git-with-the-wind/issues/new?title=Heist)** — open an issue, then comment `/heist start`. `/heist help` in any issue lists every command.
 
 ## How to Play
 
@@ -30,6 +30,8 @@ One turn per 60 seconds **per user** per issue.
 
 | Command | Cost | Effect |
 |---|---|---|
+| `/heist help` | — | List every command and cost |
+| `/heist status` | — | Current phase, heat, loot, BF, keys |
 | `/heist hack <target>` | 1 BF | 80% success: −5 heat. 20% fail: +10 heat, BF still spent |
 | `/heist hack supply` | — | +2 BF, +10 heat. Always succeeds. Recovery for out-of-BF |
 | `/heist hack keyring` | — | +1 key, +15 heat. Always succeeds. Recovery for out-of-keys |

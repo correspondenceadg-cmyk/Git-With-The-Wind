@@ -19,6 +19,14 @@ A serverless multiplayer heist game. No web server. No database. **GitHub Issues
 
 One turn per 60 seconds **per user** per issue.
 
+### Sample turn
+
+```
+> ACCESS GRANTED
+> Accessing cctv... BYPASSING ENCRYPTION... SUCCESS.
+> Heat -5
+```
+
 ## Starting Kit
 
 | Mode | BF | Keys | Starting Heat | Target Loot |

@@ -1,14 +1,16 @@
-import type { VaultLayout } from '../types';
+import type { VaultLayout, VaultKind } from '../types';
 
 // generateVault(42) -> { vaultMoney: ~620k, corruptGuards: 1, alarmDoors: 2 }
 // generateVault(42) -> same, always
 export function generateVault(seed: number): VaultLayout {
   const rng = mulberry32(seed);
-  return {
-    vaultMoney: Math.floor(rng() * 500_000) + 500_000,
-    corruptGuards: Math.floor(rng() * 3),
-    alarmDoors: Math.floor(rng() * 3) + 1,
-  };
+  const kind = (['bank', 'museum', 'casino'] as VaultKind[])[Math.floor(rng() * 3)];
+  let vaultMoney = Math.floor(rng() * 500_000) + 500_000;
+  const corruptGuards = Math.floor(rng() * 3);
+  let alarmDoors = Math.floor(rng() * 3) + 1;
+  if (kind === 'museum') { vaultMoney = Math.round(vaultMoney * 1.2); alarmDoors = Math.min(3, alarmDoors + 1); }
+  if (kind === 'casino') { vaultMoney = Math.round(vaultMoney * 0.7); alarmDoors = Math.max(1, alarmDoors - 1); }
+  return { vaultMoney, corruptGuards, alarmDoors, kind };
 }
 
 // mulberry32 — compact seeded PRNG so every issue is replayable

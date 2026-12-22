@@ -6,6 +6,7 @@ exports.resolveHack = resolveHack;
 exports.resolveBribe = resolveBribe;
 exports.resolveCrack = resolveCrack;
 exports.resolveEscape = resolveEscape;
+exports.resolveCrew = resolveCrew;
 exports.resolveStart = resolveStart;
 const mechanics_1 = require("./mechanics");
 // status
@@ -69,7 +70,7 @@ function resolveHack(state, command) {
             message: 'A supply crate falls off a truck. Two brute-force charges recovered.',
         };
     }
-    if (target === 'keycard') {
+    if (target === 'keycard' || target === 'keyring') {
         return {
             success: true,
             heatDelta: 15,
@@ -184,7 +185,7 @@ function resolveCrack(state, command) {
         result = {
             success: true,
             heatDelta: 5,
-            moneyDelta: Math.floor(state.layout.vaultMoney / 3),
+            moneyDelta: Math.floor(state.layout.vaultMoney / (state.layout.kind === 'casino' ? 2 : state.layout.kind === 'museum' ? 4 : 3)),
             bruteForceDelta: -1,
             message: `${target} cracked. Loot secured.`,
         };
@@ -207,12 +208,33 @@ function resolveEscape(state, _command) {
     else {
         message = `Clean getaway. The wind is with you.`;
     }
+    const badges = [];
+    if (state.heat < 20)
+        badges.push('Ghost');
+    if (state.turn <= 8)
+        badges.push('Speedrunner');
+    if (state.difficulty === 'hard')
+        badges.push('Hard Case');
+    if (badges.length)
+        message += ` 🏅 ${badges.join(' · ')}`;
     return {
         success: true,
         heatDelta: 0,
         moneyDelta: 0,
         escapeVault: true,
         message,
+    };
+}
+// crew
+function resolveCrew(state) {
+    const crew = Object.entries(state.crew ?? {}).sort((x, y) => y[1] - x[1]);
+    const list = crew.length ? crew.map(([name, n]) => `@${name} (${n})`).join(' · ') : 'nobody yet';
+    return {
+        success: true,
+        advanceTurn: false,
+        heatDelta: 0,
+        moneyDelta: 0,
+        message: `CREW: ${list}`,
     };
 }
 // start

@@ -70,7 +70,7 @@ export function resolveHack(state: HeistState, command: Command): TurnResult {
     };
   }
 
-  if (target === 'keycard') {
+  if (target === 'keycard' || target === 'keyring') {
     return {
       success: true,
       heatDelta: 15,
@@ -196,7 +196,7 @@ export function resolveCrack(state: HeistState, command: Command): TurnResult {
     result = {
       success: true,
       heatDelta: 5,
-      moneyDelta: Math.floor(state.layout.vaultMoney / 3),
+      moneyDelta: Math.floor(state.layout.vaultMoney / (state.layout.kind === 'casino' ? 2 : state.layout.kind === 'museum' ? 4 : 3)),
       bruteForceDelta: -1,
       message: `${target} cracked. Loot secured.`,
     };
@@ -223,12 +223,32 @@ export function resolveEscape(state: HeistState, _command: Command): TurnResult 
     message = `Clean getaway. The wind is with you.`;
   }
 
+  const badges: string[] = [];
+  if (state.heat < 20) badges.push('Ghost');
+  if (state.turn <= 8) badges.push('Speedrunner');
+  if (state.difficulty === 'hard') badges.push('Hard Case');
+  if (badges.length) message += ` 🏅 ${badges.join(' · ')}`;
+
   return {
     success: true,
     heatDelta: 0,
     moneyDelta: 0,
     escapeVault: true,
     message,
+  };
+}
+
+// crew
+
+export function resolveCrew(state: HeistState): TurnResult {
+  const crew = Object.entries(state.crew ?? {}).sort((x, y) => y[1] - x[1]);
+  const list = crew.length ? crew.map(([name, n]) => `@${name} (${n})`).join(' · ') : 'nobody yet';
+  return {
+    success: true,
+    advanceTurn: false,
+    heatDelta: 0,
+    moneyDelta: 0,
+    message: `CREW: ${list}`,
   };
 }
 

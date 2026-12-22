@@ -20,5 +20,9 @@ function resolveTurn(state, command) {
             return (0, actions_1.resolveStatus)(state, command);
         case 'help':
             return (0, actions_1.resolveHelp)(state, command);
+        case 'crew':
+            return (0, actions_1.resolveCrew)(state);
+        case 'profile':
+            return { success: true, advanceTurn: false, heatDelta: 0, moneyDelta: 0, message: 'Run /heist profile to see your record.' };
     }
 }

@@ -288,7 +288,31 @@ it('renderLeaderboard has a table row', () => {
   assert.ok(body.includes('LEADERBOARD_START'));
 });
 
+
+it('keyring alias parses', () => {
+  assert.equal(parseCommand('/heist hack keyring').target, 'keyring');
+});
+
+it('crew command returns list', () => {
+  const state = fresh({ crew: { ada: 3, bob: 1 } });
+  const r = resolveTurn(state, parseCommand('/heist crew'));
+  assert.ok(r.message.includes('@ada (3)'));
+  assert.equal(r.advanceTurn, false);
+});
+
+it('escape grants Ghost badge under 20 heat', () => {
+  const state = fresh({ heat: 10, phase: 'getaway', money: 1_000_000, difficulty: 'normal' });
+  const r = resolveTurn(state, parseCommand('/heist escape'));
+  assert.ok(r.message.includes('Ghost'));
+});
+
+it('generateVault yields a kind', () => {
+  const v = generateVault(42);
+  assert.ok(['bank','museum','casino'].includes(v.kind));
+});
+
 // Terminal
+
 
 it('isTerminal busted', () => {
   assert.equal(isTerminal(fresh({ vault_status: 'busted' })), true);

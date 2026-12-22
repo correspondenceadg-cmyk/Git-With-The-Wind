@@ -14,6 +14,7 @@ exports.DEFAULT_STATE = {
     difficulty: 'normal',
     last_action_at: new Date(0).toISOString(),
     users: {},
+    crew: {},
     resources: {
         skeleton_keys: 0,
         brute_force: 0,

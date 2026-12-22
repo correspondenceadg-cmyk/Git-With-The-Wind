@@ -10,6 +10,19 @@ import { generateVault } from './game/generator';
 import { parseLeaderboard, recordWin, renderLeaderboard } from './game/leaderboard';
 import { DEFAULT_STATE, type HeistState, type TurnResult, type VaultLayout } from './types';
 
+const PRIMER = [
+  '## 🏦 Git With The Wind',
+  '',
+  'This issue is your heist. Comment `/heist start` (or `/heist start --hard`) to begin.',
+  '',
+  '- `/heist help` — all commands',
+  '- `/heist status` — heat, loot, phase',
+  '- `/heist crew` — who is on this job',
+  '- `/heist profile` — your escape record',
+  '',
+  'Escape with $1,000,000 ($750,000 on hard) and heat under 50 for a Clean getaway. Heat 100 = police.',
+].join('\n');
+
 type Octokit = ReturnType<typeof github.getOctokit>;
 type Repo = { owner: string; repo: string };
 
@@ -64,7 +77,8 @@ async function onIssueOpened(
     core.info('Leaderboard issue — not seeding a vault.');
     return;
   }
-  const layout = generateVault(issue.number);
+  const day = Math.floor(Date.now() / 86_400_000);
+  const layout = generateVault(day);
   const initialState: HeistState = { ...DEFAULT_STATE, issue_number: issue.number, layout };
   const body = renderVaultBody(initialState, layout);
   await octokit.rest.issues.update({
@@ -72,6 +86,12 @@ async function onIssueOpened(
     repo: repo.repo,
     issue_number: issue.number,
     body,
+  });
+  await octokit.rest.issues.createComment({
+    owner: repo.owner,
+    repo: repo.repo,
+    issue_number: issue.number,
+    body: PRIMER,
   });
   core.info(`Vault seeded: ${JSON.stringify(layout)}`);
 }
@@ -89,6 +109,11 @@ async function onComment(
 
   const command = parseCommand(comment.body ?? '');
   if (!command) return;
+
+  if (command.verb === 'profile') {
+    await replyProfile(octokit, repo, issue.number, comment.user?.login ?? 'anonymous');
+    return;
+  }
 
   // Fetch the latest issue body to prevent stale state overwrites in queued runs
   const { data: freshIssue } = await octokit.rest.issues.get({
@@ -161,6 +186,7 @@ function applyResult(
     turn: result.advanceTurn === false ? state.turn : state.turn + 1,
     last_action_at: new Date(now).toISOString(),
     users: { ...state.users, [login]: now },
+    crew: { ...(state.crew ?? {}), [login]: ((state.crew ?? {})[login] ?? 0) + 1 },
     resources: {
       skeleton_keys: Math.max(0, state.resources.skeleton_keys + (result.skeletonKeysDelta ?? 0)),
       brute_force: Math.max(0, state.resources.brute_force + (result.bruteForceDelta ?? 0)),
@@ -171,6 +197,33 @@ function applyResult(
   if (result.unlockVault) next.vault_status = 'unlocked';
   if (result.escapeVault) next.vault_status = 'escaped';
   return next;
+}
+
+// Profile
+
+async function replyProfile(
+  octokit: Octokit,
+  repo: Repo,
+  issueNumber: number,
+  username: string
+): Promise<void> {
+  const { data: issues } = await octokit.rest.issues.listForRepo({
+    owner: repo.owner,
+    repo: repo.repo,
+    labels: 'leaderboard',
+    state: 'open',
+    per_page: 1,
+  });
+  let text = `**Profile: @${username}** — no recorded escapes yet.`;
+  if (issues.length) {
+    const lb = parseLeaderboard(issues[0].body ?? '');
+    const wins = lb.entries.filter((e) => e.username === username);
+    if (wins.length) {
+      const best = wins.reduce((a, b) => (b.money > a.money ? b : a));
+      text = `**Profile: @${username}** — ${wins.length} escape(s). Best loot $${best.money.toLocaleString()} (${best.difficulty}, ${best.turns} turns).`;
+    }
+  }
+  await reply(octokit, repo, issueNumber, text);
 }
 
 // Leaderboard
@@ -282,7 +335,7 @@ function renderVaultBody(state: HeistState, layout: VaultLayout): string {
     '```',
     '',
     `**Status:** ${state.vault_status.toUpperCase()} · **Phase:** ${state.phase}`,
-    `**Layout:** $${layout.vaultMoney.toLocaleString()} · ${layout.corruptGuards} corrupt guard(s) · ${layout.alarmDoors} alarm door(s)`,
+    `**Layout:** ${(layout.kind ?? 'bank').toUpperCase()} · $${layout.vaultMoney.toLocaleString()} · ${layout.corruptGuards} corrupt guard(s) · ${layout.alarmDoors} alarm door(s)`,
     '',
     replaceState('', state).trim(),
     '',

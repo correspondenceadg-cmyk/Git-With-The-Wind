@@ -9,12 +9,14 @@ export interface VaultLayout {
   vaultMoney: number;
   corruptGuards: number;
   alarmDoors: number;
+  kind?: VaultKind;
 }
 
 export type HeistPhase = 'infiltration' | 'vault' | 'getaway';
 export type VaultStatus = 'locked' | 'unlocked' | 'escaped' | 'busted';
 export type Difficulty = 'normal' | 'hard';
-export type Verb = 'hack' | 'bribe' | 'crack' | 'escape' | 'start' | 'status' | 'help';
+export type Verb = 'hack' | 'bribe' | 'crack' | 'escape' | 'start' | 'status' | 'help' | 'profile' | 'crew';
+export type VaultKind = 'bank' | 'museum' | 'casino';
 
 export interface HeistState {
   issue_number: number;
@@ -27,6 +29,7 @@ export interface HeistState {
   difficulty: Difficulty;
   last_action_at: string;
   users: Record<string, number>;
+  crew?: Record<string, number>;
   resources: HeistResources;
 }
 
@@ -63,6 +66,7 @@ export const DEFAULT_STATE: HeistState = {
   difficulty: 'normal',
   last_action_at: new Date(0).toISOString(),
   users: {},
+  crew: {},
   resources: {
     skeleton_keys: 0,
     brute_force: 0,

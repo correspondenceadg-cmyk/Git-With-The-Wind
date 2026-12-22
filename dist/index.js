@@ -44,6 +44,18 @@ const mechanics_1 = require("./game/mechanics");
 const generator_1 = require("./game/generator");
 const leaderboard_1 = require("./game/leaderboard");
 const types_1 = require("./types");
+const PRIMER = [
+    '## 🏦 Git With The Wind',
+    '',
+    'This issue is your heist. Comment `/heist start` (or `/heist start --hard`) to begin.',
+    '',
+    '- `/heist help` — all commands',
+    '- `/heist status` — heat, loot, phase',
+    '- `/heist crew` — who is on this job',
+    '- `/heist profile` — your escape record',
+    '',
+    'Escape with $1,000,000 ($750,000 on hard) and heat under 50 for a Clean getaway. Heat 100 = police.',
+].join('\n');
 // Entry
 async function main() {
     const token = process.env.GITHUB_TOKEN;
@@ -80,7 +92,8 @@ async function onIssueOpened(octokit, repo, issue) {
         core.info('Leaderboard issue — not seeding a vault.');
         return;
     }
-    const layout = (0, generator_1.generateVault)(issue.number);
+    const day = Math.floor(Date.now() / 86_400_000);
+    const layout = (0, generator_1.generateVault)(day);
     const initialState = { ...types_1.DEFAULT_STATE, issue_number: issue.number, layout };
     const body = renderVaultBody(initialState, layout);
     await octokit.rest.issues.update({
@@ -88,6 +101,12 @@ async function onIssueOpened(octokit, repo, issue) {
         repo: repo.repo,
         issue_number: issue.number,
         body,
+    });
+    await octokit.rest.issues.createComment({
+        owner: repo.owner,
+        repo: repo.repo,
+        issue_number: issue.number,
+        body: PRIMER,
     });
     core.info(`Vault seeded: ${JSON.stringify(layout)}`);
 }
@@ -100,6 +119,10 @@ async function onComment(octokit, repo, issue, comment) {
     const command = (0, parser_1.parseCommand)(comment.body ?? '');
     if (!command)
         return;
+    if (command.verb === 'profile') {
+        await replyProfile(octokit, repo, issue.number, comment.user?.login ?? 'anonymous');
+        return;
+    }
     // Fetch the latest issue body to prevent stale state overwrites in queued runs
     const { data: freshIssue } = await octokit.rest.issues.get({
         owner: repo.owner,
@@ -156,6 +179,7 @@ function applyResult(state, result, login, now) {
         turn: result.advanceTurn === false ? state.turn : state.turn + 1,
         last_action_at: new Date(now).toISOString(),
         users: { ...state.users, [login]: now },
+        crew: { ...(state.crew ?? {}), [login]: ((state.crew ?? {})[login] ?? 0) + 1 },
         resources: {
             skeleton_keys: Math.max(0, state.resources.skeleton_keys + (result.skeletonKeysDelta ?? 0)),
             brute_force: Math.max(0, state.resources.brute_force + (result.bruteForceDelta ?? 0)),
@@ -170,6 +194,26 @@ function applyResult(state, result, login, now) {
     if (result.escapeVault)
         next.vault_status = 'escaped';
     return next;
+}
+// Profile
+async function replyProfile(octokit, repo, issueNumber, username) {
+    const { data: issues } = await octokit.rest.issues.listForRepo({
+        owner: repo.owner,
+        repo: repo.repo,
+        labels: 'leaderboard',
+        state: 'open',
+        per_page: 1,
+    });
+    let text = `**Profile: @${username}** — no recorded escapes yet.`;
+    if (issues.length) {
+        const lb = (0, leaderboard_1.parseLeaderboard)(issues[0].body ?? '');
+        const wins = lb.entries.filter((e) => e.username === username);
+        if (wins.length) {
+            const best = wins.reduce((a, b) => (b.money > a.money ? b : a));
+            text = `**Profile: @${username}** — ${wins.length} escape(s). Best loot $${best.money.toLocaleString()} (${best.difficulty}, ${best.turns} turns).`;
+        }
+    }
+    await reply(octokit, repo, issueNumber, text);
 }
 // Leaderboard
 async function recordVictory(octokit, repo, username, state) {
@@ -260,7 +304,7 @@ function renderVaultBody(state, layout) {
         '```',
         '',
         `**Status:** ${state.vault_status.toUpperCase()} · **Phase:** ${state.phase}`,
-        `**Layout:** $${layout.vaultMoney.toLocaleString()} · ${layout.corruptGuards} corrupt guard(s) · ${layout.alarmDoors} alarm door(s)`,
+        `**Layout:** ${(layout.kind ?? 'bank').toUpperCase()} · $${layout.vaultMoney.toLocaleString()} · ${layout.corruptGuards} corrupt guard(s) · ${layout.alarmDoors} alarm door(s)`,
         '',
         (0, state_1.replaceState)('', state).trim(),
         '',

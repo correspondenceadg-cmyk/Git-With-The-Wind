@@ -7,6 +7,7 @@ import {
   resolveStart,
   resolveStatus,
   resolveHelp,
+  resolveCrew,
 } from '../game/actions';
 
 // resolveTurn(state, { verb: 'hack', target: 'cctv', flags: [] })
@@ -27,5 +28,9 @@ export function resolveTurn(state: HeistState, command: Command): TurnResult {
       return resolveStatus(state, command);
     case 'help':
       return resolveHelp(state, command);
+    case 'crew':
+      return resolveCrew(state);
+    case 'profile':
+      return { success: true, advanceTurn: false, heatDelta: 0, moneyDelta: 0, message: 'Run /heist profile to see your record.' };
   }
 }

@@ -45,14 +45,14 @@ const generator_1 = require("./game/generator");
 const leaderboard_1 = require("./game/leaderboard");
 const types_1 = require("./types");
 const PRIMER = [
-    '## 🏦 Git With The Wind',
+    '## Git With The Wind',
     '',
     'This issue is your heist. Comment `/heist start` (or `/heist start --hard`) to begin.',
     '',
-    '- `/heist help` — all commands',
-    '- `/heist status` — heat, loot, phase',
-    '- `/heist crew` — who is on this job',
-    '- `/heist profile` — your escape record',
+    '- `/heist help`: all commands',
+    '- `/heist status`: heat, loot, phase',
+    '- `/heist crew`: who is on this job',
+    '- `/heist profile`: your escape record',
     '',
     'Escape with $1,000,000 ($750,000 on hard) and heat under 50 for a Clean getaway. Heat 100 = police.',
 ].join('\n');

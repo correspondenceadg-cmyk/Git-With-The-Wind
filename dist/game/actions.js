@@ -216,7 +216,7 @@ function resolveEscape(state, _command) {
     if (state.difficulty === 'hard')
         badges.push('Hard Case');
     if (badges.length)
-        message += ` 🏅 ${badges.join(' · ')}`;
+        message += ` [${badges.join(', ')}]`;
     return {
         success: true,
         heatDelta: 0,

@@ -11,14 +11,14 @@ import { parseLeaderboard, recordWin, renderLeaderboard } from './game/leaderboa
 import { DEFAULT_STATE, type HeistState, type TurnResult, type VaultLayout } from './types';
 
 const PRIMER = [
-  '## 🏦 Git With The Wind',
+  '## Git With The Wind',
   '',
   'This issue is your heist. Comment `/heist start` (or `/heist start --hard`) to begin.',
   '',
-  '- `/heist help` — all commands',
-  '- `/heist status` — heat, loot, phase',
-  '- `/heist crew` — who is on this job',
-  '- `/heist profile` — your escape record',
+  '- `/heist help`: all commands',
+  '- `/heist status`: heat, loot, phase',
+  '- `/heist crew`: who is on this job',
+  '- `/heist profile`: your escape record',
   '',
   'Escape with $1,000,000 ($750,000 on hard) and heat under 50 for a Clean getaway. Heat 100 = police.',
 ].join('\n');

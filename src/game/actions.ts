@@ -227,7 +227,7 @@ export function resolveEscape(state: HeistState, _command: Command): TurnResult 
   if (state.heat < 20) badges.push('Ghost');
   if (state.turn <= 8) badges.push('Speedrunner');
   if (state.difficulty === 'hard') badges.push('Hard Case');
-  if (badges.length) message += ` 🏅 ${badges.join(' · ')}`;
+  if (badges.length) message += ` [${badges.join(', ')}]`;
 
   return {
     success: true,
